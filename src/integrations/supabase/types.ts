@@ -14,7 +14,111 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      crop_recommendations: {
+        Row: {
+          confidence: number
+          created_at: string
+          humidity: number
+          id: string
+          k: number
+          n: number
+          p: number
+          ph: number
+          rainfall: number
+          recommended_crop: string
+          temperature: number
+          top_3: Json
+          user_id: string
+        }
+        Insert: {
+          confidence: number
+          created_at?: string
+          humidity: number
+          id?: string
+          k: number
+          n: number
+          p: number
+          ph: number
+          rainfall: number
+          recommended_crop: string
+          temperature: number
+          top_3?: Json
+          user_id: string
+        }
+        Update: {
+          confidence?: number
+          created_at?: string
+          humidity?: number
+          id?: string
+          k?: number
+          n?: number
+          p?: number
+          ph?: number
+          rainfall?: number
+          recommended_crop?: string
+          temperature?: number
+          top_3?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      fertilizer_suggestions: {
+        Row: {
+          created_at: string
+          crop: string
+          id: string
+          k: number
+          n: number
+          p: number
+          results: Json
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          crop: string
+          id?: string
+          k: number
+          n: number
+          p: number
+          results?: Json
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          crop?: string
+          id?: string
+          k?: number
+          n?: number
+          p?: number
+          results?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
