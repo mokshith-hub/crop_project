@@ -6,19 +6,35 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { suggestFertilizer, cropIdealNutrients, type FertilizerResult } from "@/lib/cropData";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 
 const crops = Object.keys(cropIdealNutrients);
 
 export default function FertilizerSuggestion() {
+  const { user } = useAuth();
+  const { toast } = useToast();
   const [crop, setCrop] = useState("");
   const [N, setN] = useState("");
   const [P, setP] = useState("");
   const [K, setK] = useState("");
   const [results, setResults] = useState<FertilizerResult[] | null>(null);
 
-  const handleAnalyze = () => {
+  const handleAnalyze = async () => {
     if (!crop || [N, P, K].some((v) => v === "" || isNaN(parseFloat(v)))) return;
-    setResults(suggestFertilizer(crop, parseFloat(N), parseFloat(P), parseFloat(K)));
+    const res = suggestFertilizer(crop, parseFloat(N), parseFloat(P), parseFloat(K));
+    setResults(res);
+
+    if (user && res.length > 0) {
+      const { error } = await supabase.from("fertilizer_suggestions").insert({
+        user_id: user.id,
+        crop,
+        n: parseFloat(N), p: parseFloat(P), k: parseFloat(K),
+        results: res as any,
+      });
+      if (error) toast({ title: "Failed to save", description: error.message, variant: "destructive" });
+    }
   };
 
   const statusConfig = {

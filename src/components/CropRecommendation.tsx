@@ -5,6 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { predictCrop, type PredictionResult } from "@/lib/cropData";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 
 interface FieldProps {
   label: string;
@@ -37,6 +40,8 @@ const InputField = ({ label, icon, value, onChange, min, max, unit }: FieldProps
 );
 
 export default function CropRecommendation() {
+  const { user } = useAuth();
+  const { toast } = useToast();
   const [values, setValues] = useState({
     N: "", P: "", K: "", ph: "", temperature: "", humidity: "", rainfall: "",
   });
@@ -44,14 +49,27 @@ export default function CropRecommendation() {
 
   const update = (key: string) => (v: string) => setValues((prev) => ({ ...prev, [key]: v }));
 
-  const handlePredict = () => {
+  const handlePredict = async () => {
     const nums = {
       N: parseFloat(values.N), P: parseFloat(values.P), K: parseFloat(values.K),
       ph: parseFloat(values.ph), temperature: parseFloat(values.temperature),
       humidity: parseFloat(values.humidity), rainfall: parseFloat(values.rainfall),
     };
     if (Object.values(nums).some(isNaN)) return;
-    setResults(predictCrop(nums.N, nums.P, nums.K, nums.temperature, nums.humidity, nums.ph, nums.rainfall));
+    const preds = predictCrop(nums.N, nums.P, nums.K, nums.temperature, nums.humidity, nums.ph, nums.rainfall);
+    setResults(preds);
+
+    if (user && preds.length > 0) {
+      const { error } = await supabase.from("crop_recommendations").insert({
+        user_id: user.id,
+        n: nums.N, p: nums.P, k: nums.K, ph: nums.ph,
+        temperature: nums.temperature, humidity: nums.humidity, rainfall: nums.rainfall,
+        recommended_crop: preds[0].crop,
+        confidence: preds[0].confidence,
+        top_3: preds as any,
+      });
+      if (error) toast({ title: "Failed to save", description: error.message, variant: "destructive" });
+    }
   };
 
   return (
